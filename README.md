@@ -21,10 +21,23 @@ Abdullah Hafiz · Khalid Alasker · Abdulmalik Faden · Taher Mutanbak
 | `notebooks/02_eda_and_lstm_model.ipynb` | EDA on about 2M records and the original LSTM model |
 | `notebooks/03_arima_2h_forecast_top5_streets.ipynb` | ARIMA 2-hour forecast for the 5 busiest streets |
 | `notebooks/04_leakage_free_forecasting.ipynb` | **v2:** corrected forecasting with time-based validation (re-run on real data) |
+| `app/` | Streamlit demo: street forecasts and departure planner |
 | `web/route_optimizer.html` | Leaflet route-optimizer demo |
 | `data/` | 20-minute aggregated traffic data (91 streets, 13–17 Sep 2024) |
 | `models/congestion_lstm.keras` | Trained LSTM from notebook 02 |
 | `docs/` | Final presentation and report |
+
+## 🖥️ Interactive demo (Streamlit)
+`app/` contains a Streamlit app built on the leakage-free forecaster:
+- **Overview:** city-wide congestion over time and the most congested streets at a chosen moment
+- **Street forecast:** forecast for the next 2 hours on any of the 91 streets, plotted against what actually happened
+- **Departure planner:** pick the streets on your route and get the best time to leave in the next 2 hours
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/app.py
+```
+The demo replays the final recorded day, which the model never saw during training, so every forecast can be compared with reality.
 
 ## 📈 Results — congestion forecasting (v2, test day = last 24 h)
 | Horizon | MAE "no change" baseline | MAE model | Improvement |
