@@ -11,6 +11,7 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "traffic_data_20min.csv"
+COORDS = Path(__file__).resolve().parent.parent / "data" / "street_coordinates.csv"
 STEP_MIN = 20
 HORIZONS = [1, 2, 3, 4, 5, 6]          # steps of 20 min → up to 2 hours ahead
 N_LAGS = 6
@@ -99,3 +100,8 @@ class CongestionForecaster:
         options = pd.concat([pd.Series({0: current}), f.mean(axis=1)])
         options.index.name = "leave_in_min"
         return options.rename("avg_jamFactor")
+
+
+def load_coordinates(path=COORDS):
+    """Street points matched from OpenStreetMap (see notebooks/05_street_coordinates_osm.ipynb)."""
+    return pd.read_csv(path) if Path(path).exists() else pd.DataFrame(columns=["location", "lat", "lon"])

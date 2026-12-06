@@ -21,6 +21,7 @@ Abdullah Hafiz · Khalid Alasker · Abdulmalik Faden · Taher Mutanbak
 | `notebooks/02_eda_and_lstm_model.ipynb` | EDA on about 2M records and the original LSTM model |
 | `notebooks/03_arima_2h_forecast_top5_streets.ipynb` | ARIMA 2-hour forecast for the 5 busiest streets |
 | `notebooks/04_leakage_free_forecasting.ipynb` | **v2:** corrected forecasting with time-based validation (re-run on real data) |
+| `notebooks/05_street_coordinates_osm.ipynb` | Street coordinates from OpenStreetMap for the app's map (78 of 91 streets matched) |
 | `app/` | Streamlit demo: street forecasts and departure planner |
 | `web/route_optimizer.html` | Leaflet route-optimizer demo |
 | `data/` | 20-minute aggregated traffic data (91 streets, 13–17 Sep 2024) |
@@ -29,8 +30,8 @@ Abdullah Hafiz · Khalid Alasker · Abdulmalik Faden · Taher Mutanbak
 
 ## 🖥️ Interactive demo (Streamlit)
 `app/` contains a Streamlit app built on the leakage-free forecaster:
-- **Overview:** city-wide congestion over time and the most congested streets at a chosen moment
-- **Street forecast:** forecast for the next 2 hours on any of the 91 streets, plotted against what actually happened
+- **Overview:** a congestion map of Riyadh, city-wide congestion over time and the most congested streets at a chosen moment
+- **Street forecast:** forecast for the next 2 hours on any of the 91 streets, plotted against what actually happened, plus a forecast map for all streets
 - **Departure planner:** pick the streets on your route and get the best time to leave in the next 2 hours
 
 ```bash
