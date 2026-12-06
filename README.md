@@ -2,6 +2,8 @@
 
 **Capstone project — SDAIA × Tuwaiq Academy T5 Data Science & AI Bootcamp (Congestion Management track), Riyadh, 2024**
 
+[![Open the live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://riyadh-traffic-route-optimizer-yhaqd85gsvbks9bqqjksi6.streamlit.app/) **[▶ Try the live demo](https://riyadh-traffic-route-optimizer-yhaqd85gsvbks9bqqjksi6.streamlit.app/)**
+
 Urban congestion in Riyadh costs time and fuel and makes daily schedules unpredictable. This project collects **real-time traffic data for Riyadh**, learns congestion patterns, and uses the forecasts to recommend the **least-congested route** and the **best order to visit several destinations**.
 
 ## 👥 Team
@@ -29,6 +31,8 @@ Abdullah Hafiz · Khalid Alasker · Abdulmalik Faden · Taher Mutanbak
 | `docs/` | Final presentation and report |
 
 ## 🖥️ Interactive demo (Streamlit)
+**Live:** https://riyadh-traffic-route-optimizer-yhaqd85gsvbks9bqqjksi6.streamlit.app/
+
 `app/` contains a Streamlit app built on the leakage-free forecaster:
 - **Overview:** a congestion map of Riyadh, city-wide congestion over time and the most congested streets at a chosen moment
 - **Street forecast:** forecast for the next 2 hours on any of the 91 streets, plotted against what actually happened, plus a forecast map for all streets
