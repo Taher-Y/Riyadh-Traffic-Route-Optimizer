@@ -1,0 +1,11 @@
+__pycache__/
+.ipynb_checkpoints/
+*.h5
+*.pt
+*.joblib
+*.mp4
+*.zip
+traffic_signs/
+new_signs/
+kaggle.json
+.env

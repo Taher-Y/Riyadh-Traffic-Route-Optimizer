@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route Optimizer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-polylinedecorator/1.6.0/leaflet.polylineDecorator.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flexible-polyline/1.0.0/flexible-polyline.min.js"></script>
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            display: flex;
+            height: 100%;
+        }
+        .sidebar {
+            width: 300px;
+            padding: 20px;
+            background-color: #f0f0f0;
+            overflow-y: auto;
+        }
+        #map {
+            flex-grow: 1;
+        }
+        input, button {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 5px;
+        }
+        #directions {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>Route Optimizer</h2>
+            <input type="text" id="start" placeholder="Start coordinates (lat,lon)" value="24.678499,46.759968">
+            <input type="text" id="end" placeholder="End coordinates (lat,lon)" value="24.854194,46.712939">
+            <button onclick="calculateRoute()">Calculate Route</button>
+            <div id="summary"></div>
+            <div id="directions"></div>
+        </div>
+        <div id="map"></div>
+    </div>
+
+    <script>
+        const HERE_API_KEY = "YOUR_HERE_API_KEY";
+        const CORS_PROXY = "https://cors-anywhere.herokuapp.com/";
+        let map;
+
+        function initMap() {
+            map = L.map('map').setView([24.7136, 46.6753], 10);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+        }
+
+        async function calculateRoute() {
+            const start = document.getElementById('start').value;
+            const end = document.getElementById('end').value;
+
+            const hereUrl = `https://router.hereapi.com/v8/routes?transportMode=car&origin=${start}&destination=${end}&return=summary,actions,polyline&apiKey=${HERE_API_KEY}`;
+            const proxyUrl = CORS_PROXY + hereUrl;
+
+            try {
+                const response = await fetch(proxyUrl, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const data = await response.json();
+
+                if (data.routes && data.routes.length > 0) {
+                    const route = data.routes[0];
+                    const summary = route.sections[0].summary;
+                    const actions = route.sections[0].actions || [];
+                    const polyline = route.sections[0].polyline;
+
+                    displaySummary(summary);
+                    displayDirections(actions);
+                    displayRouteOnMap(start, end, polyline);
+                } else {
+                    alert("No route found.");
+                }
+            } catch (error) {
+                console.error("Error calculating route:", error);
+                alert("Error calculating route. Please try again.");
+            }
+        }
+
+        function displaySummary(summary) {
+            const summaryDiv = document.getElementById('summary');
+            summaryDiv.innerHTML = `
+                <h3>Route Summary:</h3>
+                <p>Distance: ${(summary.length / 1000).toFixed(2)} km</p>
+                <p>Duration: ${(summary.duration / 60).toFixed(2)} minutes</p>
+            `;
+        }
+
+        function displayDirections(actions) {
+            const directionsDiv = document.getElementById('directions');
+            let directionsHtml = "<h3>Turn-by-Turn Directions:</h3><ol>";
+
+            actions.forEach(action => {
+                const actionType = action.action || 'move';
+                const direction = action.direction || '';
+                const length = (action.length || 0) / 1000;
+
+                let instruction = "";
+                if (actionType === "depart") {
+                    instruction = "Depart and start your journey.";
+                } else if (actionType === "turn" && direction) {
+                    instruction = `Turn ${direction}. Continue for ${length.toFixed(2)} km.`;
+                } else if (actionType === "ramp" && direction) {
+                    instruction = `Take the ${direction} ramp. Continue for ${length.toFixed(2)} km.`;
+                } else if (actionType === "arrive") {
+                    instruction = "Arrive at your destination.";
+                } else {
+                    instruction = `${actionType.charAt(0).toUpperCase() + actionType.slice(1)} for ${length.toFixed(2)} km.`;
+                }
+
+                directionsHtml += `<li>${instruction}</li>`;
+            });
+
+            directionsHtml += "</ol>";
+            directionsDiv.innerHTML = directionsHtml;
+        }
+
+        function displayRouteOnMap(start, end, polyline) {
+            map.eachLayer(layer => {
+                if (layer instanceof L.Marker || layer instanceof L.Polyline) {
+                    map.removeLayer(layer);
+                }
+            });
+
+            const startCoords = start.split(',').map(Number);
+            const endCoords = end.split(',').map(Number);
+
+            L.marker(startCoords, { icon: L.icon({ iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png', iconSize: [25, 41], iconAnchor: [12, 41] }) }).addTo(map).bindPopup("Start");
+            L.marker(endCoords, { icon: L.icon({ iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png', iconSize: [25, 41], iconAnchor: [12, 41] }) }).addTo(map).bindPopup("End");
+
+            const decodedCoords = flexiblePolyline.decode(polyline).polyline.map(point => [point[0], point[1]]);
+            const routeLine = L.polyline(decodedCoords, { color: 'blue', weight: 5, opacity: 0.8 }).addTo(map);
+
+            map.fitBounds(routeLine.getBounds());
+        }
+
+        document.addEventListener('DOMContentLoaded', initMap);
+    </script>
+</body>
+</html>
